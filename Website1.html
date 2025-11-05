@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minimalist Car Game</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    color: white;
+    font-family: sans-serif;
+  }
+
+  canvas {
+    background: #222;
+    border: 3px solid #555;
+    border-radius: 10px;
+  }
+
+  #score {
+    position: absolute;
+    top: 20px;
+    color: #0f0;
+    font-size: 1.2em;
+  }
+</style>
+</head>
+<body>
+<canvas id="game" width="400" height="600"></canvas>
+<div id="score">Score: 0</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const scoreDisplay = document.getElementById("score");
+
+let car = { x: 180, y: 500, width: 40, height: 80, color: "#0f0" };
+let enemies = [];
+let score = 0;
+let gameOver = false;
+let speed = 5;
+
+function drawCar(c) {
+  ctx.fillStyle = c.color;
+  ctx.fillRect(c.x, c.y, c.width, c.height);
+}
+
+function spawnEnemy() {
+  let x = Math.random() * (canvas.width - 40);
+  enemies.push({ x: x, y: -100, width: 40, height: 80, color: "#f00" });
+}
+
+function drawEnemies() {
+  enemies.forEach(e => {
+    ctx.fillStyle = e.color;
+    ctx.fillRect(e.x, e.y, e.width, e.height);
+  });
+}
+
+function updateEnemies() {
+  enemies.forEach(e => e.y += speed);
+  enemies = enemies.filter(e => e.y < canvas.height);
+}
+
+function checkCollision(a, b) {
+  return (
+    a.x < b.x + b.width &&
+    a.x + a.width > b.x &&
+    a.y < b.y + b.height &&
+    a.y + a.height > b.y
+  );
+}
+
+function update() {
+  if (gameOver) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawCar(car);
+  drawEnemies();
+  updateEnemies();
+
+  enemies.forEach(e => {
+    if (checkCollision(car, e)) {
+      gameOver = true;
+      scoreDisplay.innerHTML = "Game Over! Final Score: " + score;
+    }
+  });
+
+  score++;
+  scoreDisplay.innerHTML = "Score: " + score;
+  if (Math.random() < 0.02) spawnEnemy();
+
+  requestAnimationFrame(update);
+}
+
+document.addEventListener("keydown", (e) => {
+  if (gameOver && e.key === "r") location.reload();
+  if (e.key === "ArrowLeft") car.x -= 40;
+  if (e.key === "ArrowRight") car.x += 40;
+  car.x = Math.max(0, Math.min(car.x, canvas.width - car.width));
+});
+
+update();
+</script>
+</body>
+</html>
